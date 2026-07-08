@@ -1,0 +1,88 @@
+@baseUrl = http://localhost:5000
+
+###
+# Create User
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+    "name": "Sunday Chibuife John",
+    "email": "johnchibuife@example.com"
+}
+
+###
+# Get All Users
+GET {{baseUrl}}/users
+
+###
+# Create Workspace
+# Replace owner_id with the ID returned from Create User
+POST {{baseUrl}}/workspaces
+Content-Type: application/json
+
+{
+    "name": "My First Workspace",
+    "description": "Workspace for testing",
+    "owner_id": "eb6f868a-e5e1-4525-99d4-807f58d9ee55"
+}
+
+###
+# Get All Workspaces
+GET {{baseUrl}}/workspaces
+
+###
+# Get Page
+# Replace workspaceId and pageId with actual IDs
+GET {{baseUrl}}/workspaces/REPLACE_WITH_WORKSPACE_ID/pages/REPLACE_WITH_PAGE_ID
+
+###
+# Create Page
+# Replace workspaceId and authorId with actual IDs
+POST {{baseUrl}}/pages
+Content-Type: application/json
+
+{
+    "workspaceId": "REPLACE_WITH_WORKSPACE_ID",
+    "title": "My First Page",
+    "content": "Hello from the page route",
+    "authorId": "REPLACE_WITH_USER_ID"
+}
+
+###
+# List Pages for a Workspace
+GET {{baseUrl}}/pages/REPLACE_WITH_WORKSPACE_ID
+
+###
+# Create Block
+# Replace workspaceId, pageId, and authorId with actual IDs
+POST {{baseUrl}}/blocks
+Content-Type: application/json
+
+{
+    "workspaceId": "REPLACE_WITH_WORKSPACE_ID",
+    "pageId": "REPLACE_WITH_PAGE_ID",
+    "content": {
+        "text": "Hello from the block route"
+    },
+    "authorId": "REPLACE_WITH_USER_ID",
+    "type": "paragraph"
+}
+
+###
+# List Blocks for a Page
+GET {{baseUrl}}/blocks/REPLACE_WITH_WORKSPACE_ID/REPLACE_WITH_PAGE_ID
+
+###
+# Update a Block (read-your-own-writes friendly)
+# Replace workspaceId, pageId, blockId, and authorId with actual IDs
+PUT {{baseUrl}}/blocks/REPLACE_WITH_WORKSPACE_ID/REPLACE_WITH_PAGE_ID/REPLACE_WITH_BLOCK_ID
+Content-Type: application/json
+
+{
+    "content": {
+        "text": "Updated block content"
+    },
+    "authorId": "REPLACE_WITH_USER_ID",
+    "type": "paragraph",
+    "position": 2000
+}
