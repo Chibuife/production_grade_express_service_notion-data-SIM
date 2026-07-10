@@ -1,3 +1,93 @@
+# Production-Grade Task Tracker
+
+## Dynamic Sharding for Workspace Data
+
+This service implements a compact, production-style sharding model for workspace-scoped document storage. Instead of storing every workspace in a single database, the application routes each workspace to a dedicated physical database shard, which keeps the data plane partitioned and makes the architecture easier to scale.
+
+### What the sharding model does
+
+- Each workspace is assigned to exactly one shard.
+- The shard mapping is stored in a router database.
+- The actual pages and blocks for that workspace live in the selected shard database.
+- When the current shard pool reaches its configured capacity, the service provisions a new shard dynamically.
+
+### Core idea
+
+The service uses a router database for global metadata and a set of physical shard databases for workspace data:
+
+- Router DB: stores workspace metadata, membership, and shard mappings.
+- Shard DBs: store pages and blocks for the workspaces assigned to each shard.
+
+This follows a small-scale version of the sharding pattern used in larger multi-tenant systems.
+
+### Key components
+
+- [src/controller/workspaceController.ts](src/controller/workspaceController.ts): creates workspaces, chooses a shard, provisions a new shard if needed, and writes the shard mapping.
+- [src/services/shardResolver.ts](src/services/shardResolver.ts): resolves a workspace ID to the correct shard.
+- [src/config/poolManager.ts](src/config/poolManager.ts): manages PostgreSQL pools for the router and shard databases.
+- [src/services/workspaceAccess.ts](src/services/workspaceAccess.ts): enforces workspace membership authorization before data access.
+
+### How workspace creation works
+
+1. A request arrives to create a workspace.
+2. The service acquires an advisory lock to avoid concurrent shard provisioning races.
+3. It checks whether an existing shard still has capacity.
+4. If no shard has room, it creates a new physical database.
+5. The workspace is inserted into the router database.
+6. The workspace is associated with its owner.
+7. A mapping is stored in the workspace_shards table.
+8. The response returns the workspace details and the assigned shard name.
+
+### Important tables
+
+#### Router database
+
+- workspaces: holds the top-level workspace record.
+- workspace_members: stores which users belong to each workspace.
+- workspace_shards: maps workspace_id to shard_name.
+
+#### Shard database
+
+- pages: stores page records for a workspace.
+- blocks: stores block records using JSONB content plus strongly typed columns.
+
+### Current implementation notes
+
+The current prototype uses a lightweight dynamic-sharding flow for demonstration purposes:
+
+- The shard selection is based on available capacity and provisioning logic.
+- The capacity threshold is intentionally small for testing.
+- The design is suitable for a small-scale service and can later be extended to a true deterministic hash-based router.
+
+### Example flow
+
+```text
+Client
+  -> POST /workspaces
+  -> choose shard
+  -> create shard if needed
+  -> insert workspace metadata
+  -> store workspace -> shard mapping
+  -> return workspace and shard
+```
+
+### API behavior
+
+#### Create workspace
+
+Endpoint: POST /workspaces
+
+Request body:
+
+- name: workspace name
+- description: optional description
+- slug: optional slug
+- owner_id: owner user ID
+- icon_url: optional icon URL
+- banner_url: optional banner URL
+
+---
+
 CREATE TABLE workspace_shards (
     workspace_id UUID PRIMARY KEY,
     shard_name VARCHAR(50) NOT NULL,

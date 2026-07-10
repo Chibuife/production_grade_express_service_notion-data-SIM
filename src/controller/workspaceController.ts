@@ -13,7 +13,7 @@ function createSlug(value: string) {
         .replace(/(^-|-$)/g, "")
         .slice(0, 100);
 }
-const MAX_WORKSPACES_PER_SHARD = 1; // Define your capacity threshold
+const MAX_WORKSPACES_PER_SHARD = 100; 
 
 export async function createWorkspace(req: Request, res: Response) {
     const { name, description, slug, owner_id, icon_url, banner_url } = req.body;
