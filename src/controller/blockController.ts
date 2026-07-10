@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { getShard } from "../services/shardResolver.js";
 import { ensureWorkspaceMember } from "../services/workspaceAccess.js";
+import { getPool } from "../config/poolManager.js";
 
 export async function createBlock(req: Request, res: Response) {
     const { workspaceId, pageId,parent_block_id, content, authorId, type } = req.body;
@@ -9,9 +10,10 @@ export async function createBlock(req: Request, res: Response) {
     }
 
     const db = await getShard(workspaceId as string);
+    const routerClient = await getPool("router_db").connect();
 
     try {
-        const isMember = await ensureWorkspaceMember(db, workspaceId as string, authorId as string);
+        const isMember = await ensureWorkspaceMember(routerClient, workspaceId as string, authorId as string);
 
         if (!isMember) {
             return res.status(403).json({ error: "User is not a member of the workspace." });
@@ -83,7 +85,8 @@ export async function updateBlock(req: Request, res: Response) {
 
     try {
         const db = await getShard(workspaceId as string);
-        const isMember = await ensureWorkspaceMember(db, workspaceId as string, authorId as string);
+        const routerClient = await getPool("router_db").connect();
+        const isMember = await ensureWorkspaceMember(routerClient, workspaceId as string, authorId as string);
 
         if (!isMember) {
             return res.status(403).json({ error: "User is not a member of the workspace." });

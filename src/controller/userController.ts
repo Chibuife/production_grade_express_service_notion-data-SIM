@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { v4 as uuidv4 } from "uuid";
 import { dbPool } from "../config/db.js";
+import { getPool } from "../config/poolManager.js";
 
 
 export async function createUser(req: Request, res: Response) {
@@ -13,7 +14,7 @@ export async function createUser(req: Request, res: Response) {
   
 
     const userId = uuidv4();
-    const client = await dbPool.connect();
+    const client =await getPool("router_db").connect();
 
     try {
         await client.query("BEGIN");

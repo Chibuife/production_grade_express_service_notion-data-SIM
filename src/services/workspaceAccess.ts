@@ -1,7 +1,7 @@
-import type { Pool } from "pg";
+import type { PoolClient } from "pg";
 
 export async function ensureWorkspaceMember(
-    db: Pool,
+    db: PoolClient,
     workspaceId: string,
     userId: string
 ) {

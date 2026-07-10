@@ -8,12 +8,11 @@ export async function getShard(workspaceId: string) {
      WHERE workspace_id = $1`,
     [workspaceId]
   );
-
   if (result.rowCount === 0) {
     throw new Error("Workspace not found");
   }
 
   const shard = result.rows[0].shard_name as keyof typeof shardPools;
 
-  return shardPools[shard];
+  return shardPools(shard);
 }

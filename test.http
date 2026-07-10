@@ -7,7 +7,7 @@ Content-Type: application/json
 
 {
     "name": "Sunday Chibuife John",
-    "email": "johnchibuife@example.com"
+    "email": "chibuife@example.com"
 }
 
 ###
@@ -21,9 +21,9 @@ POST {{baseUrl}}/workspaces
 Content-Type: application/json
 
 {
-    "name": "My First Workspace",
+    "name": "My third Workspace",
     "description": "Workspace for testing",
-    "owner_id": "eb6f868a-e5e1-4525-99d4-807f58d9ee55"
+    "owner_id": "19e5414b-68ba-42fb-acf9-efc670a22aa9"
 }
 
 ###
@@ -33,7 +33,7 @@ GET {{baseUrl}}/workspaces
 ###
 # Get Page
 # Replace workspaceId and pageId with actual IDs
-GET {{baseUrl}}/workspaces/REPLACE_WITH_WORKSPACE_ID/pages/REPLACE_WITH_PAGE_ID
+GET {{baseUrl}}/workspaces/acf77285-ae75-44e8-9f47-c80e71cd2eb5/pages/d1911040-46d3-4840-8294-4e14c7d6a9f3
 
 ###
 # Create Page
@@ -42,15 +42,15 @@ POST {{baseUrl}}/pages
 Content-Type: application/json
 
 {
-    "workspaceId": "REPLACE_WITH_WORKSPACE_ID",
+    "workspaceId": "acf77285-ae75-44e8-9f47-c80e71cd2eb5",
     "title": "My First Page",
     "content": "Hello from the page route",
-    "authorId": "REPLACE_WITH_USER_ID"
+    "authorId": "19e5414b-68ba-42fb-acf9-efc670a22aa9"
 }
 
 ###
 # List Pages for a Workspace
-GET {{baseUrl}}/pages/REPLACE_WITH_WORKSPACE_ID
+GET {{baseUrl}}/pages/acf77285-ae75-44e8-9f47-c80e71cd2eb5
 
 ###
 # Create Block
@@ -59,30 +59,30 @@ POST {{baseUrl}}/blocks
 Content-Type: application/json
 
 {
-    "workspaceId": "REPLACE_WITH_WORKSPACE_ID",
-    "pageId": "REPLACE_WITH_PAGE_ID",
+    "workspaceId": "acf77285-ae75-44e8-9f47-c80e71cd2eb5",
+    "pageId": "75068f19-1e69-407f-a061-76006510ad61",
     "content": {
         "text": "Hello from the block route"
     },
-    "authorId": "REPLACE_WITH_USER_ID",
+    "authorId": "19e5414b-68ba-42fb-acf9-efc670a22aa9",
     "type": "paragraph"
 }
 
 ###
 # List Blocks for a Page
-GET {{baseUrl}}/blocks/REPLACE_WITH_WORKSPACE_ID/REPLACE_WITH_PAGE_ID
+GET {{baseUrl}}/blocks/acf77285-ae75-44e8-9f47-c80e71cd2eb5/75068f19-1e69-407f-a061-76006510ad61
 
 ###
 # Update a Block (read-your-own-writes friendly)
 # Replace workspaceId, pageId, blockId, and authorId with actual IDs
-PUT {{baseUrl}}/blocks/REPLACE_WITH_WORKSPACE_ID/REPLACE_WITH_PAGE_ID/REPLACE_WITH_BLOCK_ID
+PUT {{baseUrl}}/blocks/acf77285-ae75-44e8-9f47-c80e71cd2eb5/75068f19-1e69-407f-a061-76006510ad61/5d287eba-e58c-4c85-ad08-697779011b88
 Content-Type: application/json
 
 {
     "content": {
         "text": "Updated block content"
     },
-    "authorId": "REPLACE_WITH_USER_ID",
+    "authorId": "19e5414b-68ba-42fb-acf9-efc670a22aa9",
     "type": "paragraph",
     "position": 2000
 }

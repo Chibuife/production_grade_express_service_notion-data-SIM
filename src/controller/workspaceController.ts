@@ -39,7 +39,8 @@ export async function createWorkspace(req: Request, res: Response) {
         let targetShard: string;
         let isNewShard = false;
 
-        if (capacityCheck?.rowCount > 0) {
+
+        if ((capacityCheck?.rowCount ?? 0) > 0) {
             // Found an existing shard with room!
             targetShard = capacityCheck.rows[0].shard_name;
         } else {
@@ -109,19 +110,40 @@ async function createShard(shardName: string): Promise<void> {
     const shardPool = getPool(shardName);
     const shardClient = await shardPool.connect();
 
+    console.log("Seeding schema for new shard:", shardName);
     try {
+        await shardClient.query("BEGIN");
+
         // Build out the specific schema required for Notion's block architecture
         await shardClient.query(`
-            CREATE TABLE IF NOT EXISTS blocks (
-          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+   CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-    workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS pages (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+    workspace_id UUID NOT NULL,
+
+    title VARCHAR(255) NOT NULL,
+
+    parent_page_id UUID REFERENCES pages(id),
+
+    created_by UUID NOT NULL,
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS blocks (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+    workspace_id UUID NOT NULL,
 
     page_id UUID NOT NULL REFERENCES pages(id) ON DELETE CASCADE,
 
     parent_block_id UUID REFERENCES blocks(id) ON DELETE CASCADE,
 
-    created_by UUID REFERENCES users(id),
+    created_by UUID NOT NULL,
 
     type VARCHAR(50) NOT NULL,
 
@@ -132,10 +154,14 @@ async function createShard(shardName: string): Promise<void> {
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-            );
-
+);
         `);
         console.log(`Schema successfully deployed to ${shardName}.`);
+        await shardClient.query("COMMIT");
+    } catch (error) {
+        await shardClient.query("ROLLBACK").catch(() => { });
+        console.error(`Failed to seed schema for shard ${shardName}:`, error);
+        throw error; // Propagate the error to the caller
     } finally {
         shardClient.release();
     }
